@@ -1,0 +1,88 @@
+// use prisma-8
+
+model User {
+  id            Int                 @id @default(autoincrement())
+  name          String
+  email         String              @unique
+  phone         String              @unique
+  passwordHash  String
+  role          String              @default("warga")
+  accountStatus String              @default("aktif")
+  walletBalance Int                 @default(0)
+  addresses     UserAddress[]
+  pickups       PickupRequest[]     @relation("CitizenPickups")
+  handledJobs   PickupRequest[]     @relation("OfficerPickups")
+  transactions  WalletTransaction[]
+  redemptions   Redemption[]
+  createdAt     DateTime            @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+}
+
+model UserAddress {
+  id          Int             @id @default(autoincrement())
+  userId      Int
+  label       String
+  fullAddress String
+  notes       String?
+  isDefault   Boolean         @default(false)
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pickups     PickupRequest[]
+  createdAt   DateTime        @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model WastePrice {
+  id         Int      @id @default(autoincrement())
+  wasteType  String   @unique
+  pricePerKg Int
+  createdAt  DateTime @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+}
+
+model PickupRequest {
+  id              Int                  @id @default(autoincrement())
+  userId          Int
+  addressId       Int
+  officerId       Int?
+  wasteType       String
+  estimatedWeight NumericString(10, 2)
+  actualWeight    NumericString(10, 2)?
+  appliedPrice    Int?
+  totalValue      Int?
+  pickupDate      DateTime
+  timeSlot        String
+  status          String               @default("menunggu_petugas")
+  completedAt     DateTime?
+  user            User                 @relation("CitizenPickups", fields: [userId], references: [id])
+  address         UserAddress          @relation(fields: [addressId], references: [id])
+  officer         User?                @relation("OfficerPickups", fields: [officerId], references: [id])
+  createdAt       DateTime             @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+model WalletTransaction {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  type         String
+  source       String
+  amount       Int
+  balanceAfter Int
+  referenceId  String?
+  description  String
+  user         User     @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model Redemption {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  redemptionType  String
+  title           String
+  amount          Int
+  destinationInfo String?
+  status          String   @default("berhasil")
+  user            User     @relation(fields: [userId], references: [id])
+  createdAt       DateTime @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}

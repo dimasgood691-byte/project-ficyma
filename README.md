@@ -1,6 +1,6 @@
 # FICYMA
 
-Aplikasi *mobile-first* berbasis **Next.js (App Router)**, **Tailwind CSS**, **Supabase (PostgreSQL)**, dan **Prisma 8** untuk alur permintaan penjemputan sampah, penimbangan oleh petugas, pembaruan saldo digital secara instan, riwayat transaksi, dan penukaran *reward*.
+Website *mobile-first* berbasis **Next.js (App Router)**, **Tailwind CSS**, **Supabase (PostgreSQL)**, dan **Prisma 8** untuk alur permintaan penjemputan sampah, penimbangan oleh petugas, pembaruan saldo digital secara instan, riwayat transaksi, dan penukaran *reward*.
 
 ---
 

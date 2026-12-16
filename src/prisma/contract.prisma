@@ -34,6 +34,7 @@ model UserAddress {
 model WastePrice {
   id         Int      @id @default(autoincrement())
   wasteType  String   @unique
+  label      String   @default("")
   pricePerKg Int
   createdAt  DateTime @default(now()) @onCreate(now())
   updatedAt  temporal.UpdatedAt
@@ -42,9 +43,11 @@ model WastePrice {
 model PickupRequest {
   id              Int                  @id @default(autoincrement())
   userId          Int
-  addressId       Int
+  addressId       Int?
   officerId       Int?
   wasteType       String
+  customWasteNote String?
+  addressSnapshot String?
   estimatedWeight NumericString(10, 2)
   actualWeight    NumericString(10, 2)?
   appliedPrice    Int?
@@ -54,7 +57,7 @@ model PickupRequest {
   status          String               @default("menunggu_petugas")
   completedAt     DateTime?
   user            User                 @relation("CitizenPickups", fields: [userId], references: [id])
-  address         UserAddress          @relation(fields: [addressId], references: [id])
+  address         UserAddress?         @relation(fields: [addressId], references: [id], onDelete: SetNull)
   officer         User?                @relation("OfficerPickups", fields: [officerId], references: [id])
   createdAt       DateTime             @default(now()) @onCreate(now())
   updatedAt       temporal.UpdatedAt
@@ -74,15 +77,29 @@ model WalletTransaction {
   updatedAt    temporal.UpdatedAt
 }
 
+model Reward {
+  id          Int          @id @default(autoincrement())
+  title       String       @unique
+  description String?
+  category    String
+  costAmount  Int
+  isActive    Boolean      @default(true)
+  redemptions Redemption[]
+  createdAt   DateTime     @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
 model Redemption {
   id              Int      @id @default(autoincrement())
   userId          Int
+  rewardId        Int?
   redemptionType  String
   title           String
   amount          Int
   destinationInfo String?
   status          String   @default("berhasil")
   user            User     @relation(fields: [userId], references: [id])
+  reward          Reward?  @relation(fields: [rewardId], references: [id], onDelete: SetNull)
   createdAt       DateTime @default(now()) @onCreate(now())
   updatedAt       temporal.UpdatedAt
 }

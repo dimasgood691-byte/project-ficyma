@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "db:seed": "tsx src/prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -18,6 +19,9 @@
     "@prisma/orm-target-postgres": "^8.0.0-rc.28",
     "@prisma/orm-toolchain": "^8.0.0-rc.28",
     "@types/pg": "^8.23.1",
+    "bcryptjs": "^3.0.3",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.92.0",
     "next": "16.5.1",
     "pg": "^8.23.1",
     "react": "19.3.1",

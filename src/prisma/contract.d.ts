@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5c6b6ff5ce2d3b5f0d9706dc714b035bf19a71d26f2456c69446b41ca153b8e1'>;
+  StorageHashBase<'511116e08c22b5f4ae90dc8775f56218aba71bcb8d26ecc1fca8e06f80355dcc'>;
 export type ExecutionHash =
-  ExecutionHashBase<'302632af27a57833f05fb2bd383320d12026f38c0e4f42173a2aefd575112c17'>;
+  ExecutionHashBase<'8d7eebcca7628108608f58ccb539ee919807750f323cbde523df154b8ed6b7ab'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -307,9 +307,11 @@ export namespace Models {
   export type public_PickupRequest = {
     actualWeight: FieldOutputTypes['public']['PickupRequest']['actualWeight'];
     addressId: FieldOutputTypes['public']['PickupRequest']['addressId'];
+    addressSnapshot: FieldOutputTypes['public']['PickupRequest']['addressSnapshot'];
     appliedPrice: FieldOutputTypes['public']['PickupRequest']['appliedPrice'];
     completedAt: FieldOutputTypes['public']['PickupRequest']['completedAt'];
     createdAt: FieldOutputTypes['public']['PickupRequest']['createdAt'];
+    customWasteNote: FieldOutputTypes['public']['PickupRequest']['customWasteNote'];
     estimatedWeight: FieldOutputTypes['public']['PickupRequest']['estimatedWeight'];
     id: FieldOutputTypes['public']['PickupRequest']['id'];
     officerId: FieldOutputTypes['public']['PickupRequest']['officerId'];
@@ -320,7 +322,7 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['PickupRequest']['updatedAt'];
     userId: FieldOutputTypes['public']['PickupRequest']['userId'];
     wasteType: FieldOutputTypes['public']['PickupRequest']['wasteType'];
-    address: public_UserAddress;
+    address: public_UserAddress | null;
     officer: public_User | null;
     user: public_User;
     readonly [RelationKeys]?: 'address' | 'officer' | 'user';
@@ -331,12 +333,26 @@ export namespace Models {
     destinationInfo: FieldOutputTypes['public']['Redemption']['destinationInfo'];
     id: FieldOutputTypes['public']['Redemption']['id'];
     redemptionType: FieldOutputTypes['public']['Redemption']['redemptionType'];
+    rewardId: FieldOutputTypes['public']['Redemption']['rewardId'];
     status: FieldOutputTypes['public']['Redemption']['status'];
     title: FieldOutputTypes['public']['Redemption']['title'];
     updatedAt: FieldOutputTypes['public']['Redemption']['updatedAt'];
     userId: FieldOutputTypes['public']['Redemption']['userId'];
+    reward: public_Reward | null;
     user: public_User;
-    readonly [RelationKeys]?: 'user';
+    readonly [RelationKeys]?: 'reward' | 'user';
+  };
+  export type public_Reward = {
+    category: FieldOutputTypes['public']['Reward']['category'];
+    costAmount: FieldOutputTypes['public']['Reward']['costAmount'];
+    createdAt: FieldOutputTypes['public']['Reward']['createdAt'];
+    description: FieldOutputTypes['public']['Reward']['description'];
+    id: FieldOutputTypes['public']['Reward']['id'];
+    isActive: FieldOutputTypes['public']['Reward']['isActive'];
+    title: FieldOutputTypes['public']['Reward']['title'];
+    updatedAt: FieldOutputTypes['public']['Reward']['updatedAt'];
+    redemptions: public_Redemption[];
+    readonly [RelationKeys]?: 'redemptions';
   };
   export type public_User = {
     accountStatus: FieldOutputTypes['public']['User']['accountStatus'];
@@ -387,6 +403,7 @@ export namespace Models {
   export type public_WastePrice = {
     createdAt: FieldOutputTypes['public']['WastePrice']['createdAt'];
     id: FieldOutputTypes['public']['WastePrice']['id'];
+    label: FieldOutputTypes['public']['WastePrice']['label'];
     pricePerKg: FieldOutputTypes['public']['WastePrice']['pricePerKg'];
     updatedAt: FieldOutputTypes['public']['WastePrice']['updatedAt'];
     wasteType: FieldOutputTypes['public']['WastePrice']['wasteType'];
@@ -398,6 +415,7 @@ export declare const models: {
   public: {
     PickupRequest: Models.public_PickupRequest;
     Redemption: Models.public_Redemption;
+    Reward: Models.public_Reward;
     User: Models.public_User;
     UserAddress: Models.public_UserAddress;
     WalletTransaction: Models.public_WalletTransaction;
@@ -435,7 +453,13 @@ type ContractBase = Omit<
                 readonly addressId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly addressSnapshot: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly appliedPrice: {
@@ -457,6 +481,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly customWasteNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly estimatedWeight: {
@@ -630,6 +660,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly rewardId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly status: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -664,6 +700,12 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
+                  readonly name: 'Redemption_rewardId_idx_3d17b6e4';
+                  readonly prefix: 'Redemption_rewardId_idx';
+                  readonly columns: readonly ['rewardId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'Redemption_userId_idx_a489d58a';
                   readonly prefix: 'Redemption_userId_idx';
                   readonly columns: readonly ['userId'];
@@ -671,6 +713,18 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Redemption';
+                    readonly columns: readonly ['rewardId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Reward';
+                    readonly columns: readonly ['id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -684,6 +738,73 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly Reward: {
+              columns: {
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly costAmount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['title'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
             };
             readonly User: {
               columns: {
@@ -977,6 +1098,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly label: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
                 readonly pricePerKg: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1021,6 +1152,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Redemption';
     };
+    readonly Reward: { readonly namespace: 'public' & NamespaceId; readonly model: 'Reward' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly UserAddress: {
       readonly namespace: 'public' & NamespaceId;
@@ -1050,8 +1182,12 @@ type ContractBase = Omit<
                 };
               };
               readonly addressId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly addressSnapshot: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly appliedPrice: {
                 readonly nullable: true;
@@ -1072,6 +1208,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
+              };
+              readonly customWasteNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly estimatedWeight: {
                 readonly nullable: false;
@@ -1133,7 +1273,7 @@ type ContractBase = Omit<
                   readonly model: 'UserAddress';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['addressId'];
                   readonly targetFields: readonly ['id'];
@@ -1164,9 +1304,11 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly actualWeight: { readonly column: 'actualWeight' };
                 readonly addressId: { readonly column: 'addressId' };
+                readonly addressSnapshot: { readonly column: 'addressSnapshot' };
                 readonly appliedPrice: { readonly column: 'appliedPrice' };
                 readonly completedAt: { readonly column: 'completedAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly customWasteNote: { readonly column: 'customWasteNote' };
                 readonly estimatedWeight: { readonly column: 'estimatedWeight' };
                 readonly id: { readonly column: 'id' };
                 readonly officerId: { readonly column: 'officerId' };
@@ -1206,6 +1348,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly rewardId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1228,6 +1374,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly reward: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Reward';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['rewardId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -1247,10 +1405,82 @@ type ContractBase = Omit<
                 readonly destinationInfo: { readonly column: 'destinationInfo' };
                 readonly id: { readonly column: 'id' };
                 readonly redemptionType: { readonly column: 'redemptionType' };
+                readonly rewardId: { readonly column: 'rewardId' };
                 readonly status: { readonly column: 'status' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly Reward: {
+            readonly fields: {
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly costAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly redemptions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Redemption';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['rewardId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Reward';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly category: { readonly column: 'category' };
+                readonly costAmount: { readonly column: 'costAmount' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -1552,6 +1782,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly label: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly pricePerKg: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1576,6 +1810,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly label: { readonly column: 'label' };
                 readonly pricePerKg: { readonly column: 'pricePerKg' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly wasteType: { readonly column: 'wasteType' };
@@ -1667,6 +1902,35 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Redemption';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Reward';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Reward';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

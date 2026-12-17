@@ -1,157 +1,389 @@
-import Link from 'next/link';
-import { redirect } from 'next/navigation';
-import { Suspense } from 'react';
-import { Scale, Truck, Wallet } from 'lucide-react';
-import { db } from '@/prisma/db';
-import { formatRupiah } from '@/lib/format';
-import { getSession } from '@/lib/session';
-import { BrandLogo } from '@/components/ui/BrandLogo';
+import Image from "next/image";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { ArrowRight, Leaf, Scale, Truck, Wallet } from "lucide-react";
+import { db } from "@/prisma/db";
+import { formatRupiah } from "@/lib/format";
+import { getSession } from "@/lib/session";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+
+const PICKUP_STEPS = [
+  {
+    number: "01",
+    title: "Ajukan Jadwal Jemput",
+    description:
+      "Pilih kategori sampah, perkiraan berat, alamat tersimpan, dan slot waktu langsung dari ponsel Anda.",
+    icon: Truck,
+  },
+  {
+    number: "02",
+    title: "Penimbangan oleh Petugas",
+    description:
+      "Petugas datang sesuai jadwal, menimbang berat aktual di lokasi, dan mengonfirmasi nilai rupiah secara transparan.",
+    icon: Scale,
+  },
+  {
+    number: "03",
+    title: "Saldo Masuk & Tukar Reward",
+    description:
+      "Saldo digital bertambah otomatis dan siap dicairkan ke e-wallet atau ditukar dengan berbagai reward menarik.",
+    icon: Wallet,
+  },
+];
 
 async function LandingContent() {
   const session = await getSession();
   if (session) {
-    if (session.role === 'petugas' || session.role === 'admin') {
-      redirect('/petugas');
+    if (session.role === "petugas" || session.role === "admin") {
+      redirect("/petugas");
     }
-    redirect('/dashboard');
+    redirect("/dashboard");
   }
 
-  const prices = await db.orm.public.WastePrice.orderBy((w) => w.pricePerKg.desc()).all();
+  const prices = await db.orm.public.WastePrice.orderBy((w) =>
+    w.pricePerKg.desc(),
+  ).all();
 
   return (
-    <div className="min-h-screen bg-[#F5F7F6] text-[#1A221E]">
-      <header className="sticky top-0 z-20 border-b border-[#D9E2DC] bg-white/95">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+    <div id="beranda" className="min-h-screen bg-white text-[#144D24]">
+      {/* NAVBAR */}
+      <header className="sticky top-0 z-30 border-b border-[#E5EFE6]/80 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
           <BrandLogo href="/" subtitle="Circular Yield Management" />
-          <div className="flex items-center gap-2">
-            <Link
-              href="/login"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#D9E2DC] bg-white px-4 font-display text-sm font-semibold text-[#1A221E] transition-colors hover:bg-[#EDF6EF]"
+
+          <div className="flex items-center gap-6 lg:gap-8">
+            <nav
+              aria-label="Navigasi utama"
+              className="hidden items-center gap-7 md:flex"
             >
-              Masuk
-            </Link>
-            <Link
-              href="/register"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#2E7D32] px-4 font-display text-sm font-semibold text-white transition-colors hover:bg-[#246628]"
-            >
-              Daftar
-            </Link>
+              <a
+                href="#beranda"
+                className="font-display text-xs font-semibold tracking-[0.12em] text-[#2E6B3C] uppercase transition-colors hover:text-[#144D24]"
+              >
+                Beranda
+              </a>
+              <a
+                href="#tentang"
+                className="font-display text-xs font-semibold tracking-[0.12em] text-[#2E6B3C] uppercase transition-colors hover:text-[#144D24]"
+              >
+                Tentang
+              </a>
+              <a
+                href="#tarif"
+                className="font-display text-xs font-semibold tracking-[0.12em] text-[#2E6B3C] uppercase transition-colors hover:text-[#144D24]"
+              >
+                Tarif
+              </a>
+              <a
+                href="#alur"
+                className="font-display text-xs font-semibold tracking-[0.12em] text-[#2E6B3C] uppercase transition-colors hover:text-[#144D24]"
+              >
+                Alur
+              </a>
+            </nav>
+
+            <div className="flex items-center gap-2.5">
+              <Link
+                href="/login"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#CBE4CE] bg-white px-4 font-display text-xs font-semibold tracking-[0.08em] text-[#144D24] uppercase transition-colors hover:bg-[#EDF7EE]"
+              >
+                Masuk
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#144D24] px-5 font-display text-xs font-semibold tracking-[0.08em] text-white uppercase shadow-xs transition-colors hover:bg-[#1E6A33]"
+              >
+                Daftar
+              </Link>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 md:py-10">
-        <section className="rounded-3xl border border-[#D9E2DC] bg-white p-5 sm:p-8">
-          <div className="max-w-2xl space-y-4">
-            <p className="font-display text-xs font-semibold uppercase tracking-wide text-[#2E7D32]">
-              Layanan Jemput Sampah Warga
-            </p>
-            <h1 className="font-display text-3xl leading-tight font-bold tracking-tight text-[#1A221E] sm:text-4xl">
-              Setor sampah terpilah, timbang di rumah, terima saldo digital.
-            </h1>
-            <p className="text-base leading-relaxed text-[#5A6860]">
-              Laporkan sampah siap angkut langsung dari ponsel Anda. Petugas datang sesuai jadwal,
-              menimbang berat aktual di lokasi, dan nilai rupiah langsung masuk ke saldo akun Anda.
-            </p>
-            <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-              <Link
-                href="/register"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#2E7D32] px-6 font-display text-sm font-semibold text-white transition-colors hover:bg-[#246628]"
-              >
-                Daftar Akun Warga
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#D9E2DC] bg-[#EDF6EF] px-6 font-display text-sm font-semibold text-[#1B5E20] transition-colors hover:bg-[#DCECE0]"
-              >
-                Masuk Warga / Petugas
-              </Link>
+      <main>
+        {/* HERO SECTION — Mengacu pada komposisi flat vector hijau & organik */}
+        <section className="relative overflow-hidden bg-white pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-12 lg:gap-8 lg:px-8">
+            {/* Kolom Kiri: Headline, Deskripsi, CTA Pill */}
+            <div className="relative z-10 space-y-6 lg:col-span-5">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#EDF7EE] px-3.5 py-1.5 font-display text-[11px] font-semibold tracking-[0.08em] text-[#1E6A33] uppercase">
+                <Leaf className="h-3.5 w-3.5" aria-hidden="true" />
+                Layanan Jemput Sampah Warga
+              </div>
+
+              <h1 className="font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-[#144D24] uppercase sm:text-5xl lg:text-[3.4rem]">
+                Setor Sampah
+                <br />
+                Jadi Saldo
+              </h1>
+
+              <p className="max-w-md text-sm leading-relaxed font-medium text-[#467A51] sm:text-base">
+                Laporkan sampah terpilah siap angkut langsung dari ponsel Anda.
+                Petugas datang sesuai jadwal, menimbang berat aktual di rumah,
+                dan nilai rupiah langsung masuk ke saldo digital Anda.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  href="/register"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#144D24] px-7 font-display text-xs font-semibold tracking-[0.1em] text-white uppercase shadow-sm transition-colors hover:bg-[#1E6A33]"
+                >
+                  Daftar Akun Warga
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <a
+                  href="#tarif"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-[#CBE4CE] bg-white px-6 font-display text-xs font-semibold tracking-[0.08em] text-[#144D24] uppercase transition-colors hover:bg-[#EDF7EE]"
+                >
+                  Lihat Tarif
+                </a>
+              </div>
+            </div>
+
+            {/* Kolom Kanan: Organic Mint Blob + 3 Lingkaran Mengambang + Ilustrasi */}
+            <div className="relative flex items-center justify-center lg:col-span-7">
+              <div className="relative mx-auto flex aspect-[640/540] w-full max-w-[620px] items-end justify-center px-2 pb-5 sm:pb-7">
+                {/* Bentuk Organic Blob + Lingkaran Dekoratif */}
+                <svg
+                  viewBox="0 0 640 540"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full select-none"
+                >
+                  {/* Lingkaran kecil atas */}
+                  <circle cx="265" cy="48" r="14" fill="#9ED8A2" />
+                  {/* Lingkaran sedang kiri bawah */}
+                  <circle cx="62" cy="408" r="24" fill="#9ED8A2" />
+                  {/* Lingkaran sedang kanan */}
+                  <circle cx="592" cy="188" r="22" fill="#9ED8A2" />
+                  {/* Shape Organic Blob Utama */}
+                  <path
+                    d="M168 128C222 104 294 148 344 108C396 66 466 36 520 76C572 114 540 184 562 248C584 312 608 378 562 436C516 494 424 510 340 500C256 490 146 488 96 420C50 356 74 282 86 226C98 168 118 150 168 128Z"
+                    fill="#9ED8A2"
+                  />
+                </svg>
+
+                {/* Ilustrasi Karakter (PNG Transparan di public/images/hero-recycle.png) */}
+                <Image
+                  src="/images/hero-recycle.png"
+                  alt="Ilustrasi dua petugas memilah sampah ke tempat sampah daur ulang hijau dan biru"
+                  width={600}
+                  height={480}
+                  priority
+                  className="relative z-10 h-auto w-[96%] object-contain"
+                />
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-12">
-          <div className="rounded-2xl border border-[#D9E2DC] bg-white p-5 md:col-span-7">
-            <h2 className="font-display text-lg font-semibold text-[#1A221E]">
-              Tarif Sampah Terkini
-            </h2>
-            <p className="mt-1 text-sm text-[#5A6860]">
-              Tarif resmi per kilogram yang berlaku saat petugas menyelesaikan penimbangan.
-            </p>
+        {/* SECTION TARIF SAMPAH TERKINI */}
+        <section
+          id="tarif"
+          className="scroll-mt-20 border-y border-[#E5EFE6] bg-[#F8FCF6] py-16 lg:py-20"
+        >
+          <div className="mx-auto max-w-6xl px-5 lg:px-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div className="max-w-xl">
+                <p className="font-display text-xs font-semibold tracking-[0.12em] text-[#2E7D32] uppercase">
+                  Harga Resmi
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#144D24] uppercase sm:text-3xl">
+                  Tarif Sampah Terkini
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#467A51]">
+                  Tarif resmi per kilogram yang berlaku saat petugas
+                  menyelesaikan penimbangan di lokasi Anda.
+                </p>
+              </div>
+              <Link
+                href="/register"
+                className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-full border border-[#CBE4CE] bg-white px-5 font-display text-xs font-semibold tracking-[0.06em] text-[#144D24] transition-colors hover:bg-[#EDF7EE]"
+              >
+                Mulai Setor Sekarang
+              </Link>
+            </div>
+
             {prices.length === 0 ? (
-              <p className="mt-4 rounded-xl bg-[#EDF6EF] p-4 text-sm text-[#5A6860]">
+              <div className="mt-8 rounded-2xl border border-[#DCECE0] bg-white p-6 text-center text-sm text-[#467A51]">
                 Tarif sampah belum tersedia saat ini.
-              </p>
+              </div>
             ) : (
-              <div className="mt-4 divide-y divide-[#D9E2DC] rounded-xl border border-[#D9E2DC]">
-                {prices.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 px-4 py-3.5"
-                  >
-                    <div>
-                      <p className="font-display text-sm font-semibold text-[#1A221E]">
-                        {item.label || item.wasteType}
-                      </p>
-                      <p className="font-mono text-xs text-[#5A6860]">{item.wasteType}</p>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {prices.map((item, idx) => {
+                  const isAmberAccent = idx % 2 === 1;
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-4 rounded-2xl border border-[#DCECE0] bg-white p-5 transition-colors hover:border-[#9ED8A2]"
+                    >
+                      <div className="flex items-center gap-3.5">
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-xs font-bold uppercase ${
+                            isAmberAccent
+                              ? "bg-[#FFF5D6] text-[#B87D00]"
+                              : "bg-[#E5F4E7] text-[#144D24]"
+                          }`}
+                        >
+                          {(item.wasteType || "SM").slice(0, 2)}
+                        </span>
+                        <div>
+                          <p className="font-display text-sm font-bold text-[#144D24]">
+                            {item.label || item.wasteType}
+                          </p>
+                          <p className="font-mono text-[11px] text-[#5B7C62]">
+                            {item.wasteType}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <p className="font-display text-base font-extrabold text-[#1E6A33] tabular-nums">
+                          {formatRupiah(item.pricePerKg)}
+                        </p>
+                        <p className="text-[11px] font-medium text-[#5B7C62]">
+                          per kg
+                        </p>
+                      </div>
                     </div>
-                    <p className="font-display text-base font-bold text-[#2E7D32] tabular-nums">
-                      {formatRupiah(item.pricePerKg)} / kg
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
+        </section>
 
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#D9E2DC] bg-[#EDF6EF] p-5 md:col-span-5">
-            <h2 className="font-display text-lg font-semibold text-[#1A221E]">
-              Alur Penjemputan
-            </h2>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2E7D32]">
-                  <Truck className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="font-display text-sm font-semibold text-[#1A221E]">
-                    1. Ajukan Jadwal Jemput
-                  </p>
-                  <p className="text-xs leading-relaxed text-[#5A6860]">
-                    Pilih kategori sampah, perkiraan berat, alamat tersimpan, dan slot waktu.
-                  </p>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2E7D32]">
-                  <Scale className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="font-display text-sm font-semibold text-[#1A221E]">
-                    2. Penimbangan oleh Petugas
-                  </p>
-                  <p className="text-xs leading-relaxed text-[#5A6860]">
-                    Petugas menimbang berat aktual di lokasi dan mengonfirmasi nilai rupiah.
-                  </p>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2E7D32]">
-                  <Wallet className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="font-display text-sm font-semibold text-[#1A221E]">
-                    3. Saldo Masuk & Tukar Reward
-                  </p>
-                  <p className="text-xs leading-relaxed text-[#5A6860]">
-                    Saldo bertambah otomatis untuk dicairkan ke e-wallet atau ditukar reward.
-                  </p>
-                </div>
-              </li>
-            </ul>
+        {/* SECTION ALUR PENJEMPUTAN */}
+        <section id="alur" className="scroll-mt-20 bg-white py-16 lg:py-20">
+          <div className="mx-auto max-w-6xl px-5 lg:px-8">
+            <div className="mx-auto max-w-xl text-center">
+              <p className="font-display text-xs font-semibold tracking-[0.12em] text-[#2E7D32] uppercase">
+                Cara Kerja
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#144D24] uppercase sm:text-3xl">
+                Alur Penjemputan
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#467A51]">
+                Tiga langkah ringkas untuk mengubah sampah rumah tangga yang
+                sudah terpilah menjadi saldo digital.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {PICKUP_STEPS.map((step) => {
+                const Icon = step.icon;
+                return (
+                  <div
+                    key={step.number}
+                    className="relative rounded-3xl border border-[#E0EDE2] bg-[#F8FCF6] p-6 transition-colors hover:border-[#9ED8A2]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#9ED8A2]/50 text-[#144D24]">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-display text-2xl font-extrabold text-[#B8DFBB]">
+                        {step.number}
+                      </span>
+                    </div>
+                    <h3 className="mt-5 font-display text-base font-bold text-[#144D24]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#467A51]">
+                      {step.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION TENTANG / CTA BANNER (dengan aksen daun organik lembut) */}
+        <section
+          id="tentang"
+          className="scroll-mt-20 bg-white px-5 pb-16 lg:px-8 lg:pb-20"
+        >
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-[#144D24] px-6 py-12 text-white sm:px-10 lg:px-14 lg:py-16">
+            {/* Dekorasi daun flat vektor di sudut kanan bawah */}
+            <svg
+              viewBox="0 0 260 200"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-4 -bottom-6 h-48 w-64 opacity-25 select-none"
+            >
+              <path
+                d="M250 198C190 190 120 156 96 90C156 92 214 128 250 198Z"
+                fill="#9ED8A2"
+              />
+              <path
+                d="M252 198C226 130 226 62 246 12C196 42 162 104 176 198H252Z"
+                fill="#B8DFBB"
+              />
+              <path
+                d="M190 198C148 164 82 146 20 154C62 188 122 202 190 198Z"
+                fill="#6FB978"
+              />
+            </svg>
+
+            <div className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+              <div className="max-w-xl space-y-3">
+                <p className="font-display text-xs font-semibold tracking-[0.14em] text-[#9ED8A2] uppercase">
+                  Circular Yield Management
+                </p>
+                <h2 className="font-display text-2xl leading-tight font-extrabold tracking-tight uppercase sm:text-3xl">
+                  Siap Mulai Pilah &amp; Setor Sampah dari Rumah?
+                </h2>
+                <p className="text-sm leading-relaxed text-[#D8EED9]">
+                  Daftar sebagai warga untuk menjadwalkan penjemputan, atau
+                  masuk ke portal petugas dan admin untuk mengelola penimbangan.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/register"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-white px-7 font-display text-xs font-bold tracking-[0.08em] text-[#144D24] uppercase transition-colors hover:bg-[#E5F4E7]"
+                >
+                  Daftar Akun Warga
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[#9ED8A2]/70 px-6 font-display text-xs font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-white/10"
+                >
+                  Masuk Warga / Petugas
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
       </main>
+
+      {/* FOOTER */}
+      <footer className="border-t border-[#E5EFE6] bg-[#F8FCF6]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-center sm:flex-row sm:text-left lg:px-8">
+          <BrandLogo href="/" subtitle="Circular Yield Management" />
+          <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-semibold text-[#467A51]">
+            <a href="#beranda" className="hover:text-[#144D24]">
+              Beranda
+            </a>
+            <a href="#tarif" className="hover:text-[#144D24]">
+              Tarif
+            </a>
+            <a href="#alur" className="hover:text-[#144D24]">
+              Alur
+            </a>
+            <Link href="/login" className="hover:text-[#144D24]">
+              Masuk
+            </Link>
+          </div>
+          <p className="text-xs text-[#5B7C62]">
+            © {new Date().getFullYear()} FICYMA. Hak cipta dilindungi.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -160,8 +392,10 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F5F7F6] p-6">
-          <p className="font-display text-sm font-medium text-[#5A6860]">Memuat FICYMA...</p>
+        <div className="flex min-h-screen items-center justify-center bg-white p-6">
+          <p className="font-display text-sm font-medium text-[#467A51]">
+            Memuat FICYMA...
+          </p>
         </div>
       }
     >

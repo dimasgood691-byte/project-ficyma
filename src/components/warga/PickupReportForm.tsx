@@ -1,12 +1,15 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useActionState, useMemo, useState } from 'react';
-import { createPickupRequestAction, type PickupActionState } from '@/app/actions/pickup.actions';
-import { PICKUP_TIME_SLOTS, WASTE_TYPE_OPTIONS } from '@/lib/constants';
-import { formatRupiah } from '@/lib/format';
-import { AlertBanner } from '@/components/ui/AlertBanner';
-import { SubmitButton } from '@/components/ui/SubmitButton';
+import Link from "next/link";
+import { useActionState, useMemo, useState } from "react";
+import {
+  createPickupRequestAction,
+  type PickupActionState,
+} from "@/app/actions/pickup.actions";
+import { PICKUP_TIME_SLOTS, WASTE_TYPE_OPTIONS } from "@/lib/constants";
+import { formatRupiah } from "@/lib/format";
+import { AlertBanner } from "@/components/ui/AlertBanner";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 interface AddressItem {
   id: number;
@@ -33,13 +36,16 @@ export function PickupReportForm({
   wastePrices: WastePriceItem[];
   minDate: string;
 }) {
-  const [state, formAction] = useActionState(createPickupRequestAction, INITIAL_STATE);
-  const [wasteType, setWasteType] = useState<string>('non_organik');
-  const [estimatedWeight, setEstimatedWeight] = useState<string>('2');
+  const [state, formAction] = useActionState(
+    createPickupRequestAction,
+    INITIAL_STATE,
+  );
+  const [wasteType, setWasteType] = useState<string>("non_organik");
+  const [estimatedWeight, setEstimatedWeight] = useState<string>("2");
 
   const defaultAddressId = useMemo(() => {
     const found = addresses.find((a) => a.isDefault) ?? addresses[0];
-    return found ? String(found.id) : '';
+    return found ? String(found.id) : "";
   }, [addresses]);
 
   const priceMap = useMemo(() => {
@@ -51,9 +57,11 @@ export function PickupReportForm({
   }, [wastePrices]);
 
   const activeRate = priceMap.get(wasteType)?.pricePerKg ?? 0;
-  const parsedWeight = Number(estimatedWeight.replace(',', '.'));
+  const parsedWeight = Number(estimatedWeight.replace(",", "."));
   const estimatedValue =
-    Number.isFinite(parsedWeight) && parsedWeight > 0 ? Math.round(parsedWeight * activeRate) : 0;
+    Number.isFinite(parsedWeight) && parsedWeight > 0
+      ? Math.round(parsedWeight * activeRate)
+      : 0;
 
   if (addresses.length === 0) {
     return (
@@ -62,7 +70,8 @@ export function PickupReportForm({
           Belum ada alamat penjemputan tersimpan
         </p>
         <p className="mt-1 text-sm text-[#5A6860]">
-          Tambahkan minimal satu alamat penjemputan di menu Profil sebelum mengajukan laporan.
+          Tambahkan minimal satu alamat penjemputan di menu Profil sebelum
+          mengajukan laporan.
         </p>
         <div className="mt-4">
           <Link
@@ -77,8 +86,13 @@ export function PickupReportForm({
   }
 
   return (
-    <form action={formAction} className="space-y-5 rounded-3xl border border-[#D9E2DC] bg-white p-5 sm:p-6">
-      {state.error ? <AlertBanner variant="error" message={state.error} /> : null}
+    <form
+      action={formAction}
+      className="space-y-5 rounded-3xl border border-[#D9E2DC] bg-white p-5 sm:p-6"
+    >
+      {state.error ? (
+        <AlertBanner variant="error" message={state.error} />
+      ) : null}
 
       <fieldset className="space-y-2.5">
         <legend className="font-display text-sm font-semibold text-[#1A221E]">
@@ -93,8 +107,8 @@ export function PickupReportForm({
                 key={option.value}
                 className={`flex min-h-[64px] flex-col justify-between rounded-2xl border p-3.5 transition-colors ${
                   selected
-                    ? 'border-[#2E7D32] bg-[#E8F5E9] text-[#1B5E20]'
-                    : 'border-[#D9E2DC] bg-white text-[#1A221E] hover:bg-[#F5F7F6]'
+                    ? "border-[#2E7D32] bg-[#E8F5E9] text-[#1B5E20]"
+                    : "border-[#D9E2DC] bg-white text-[#1A221E] hover:bg-[#F5F7F6]"
                 }`}
               >
                 <input
@@ -109,7 +123,9 @@ export function PickupReportForm({
                   {rate?.label || option.label}
                 </span>
                 <span className="mt-1 font-display text-xs font-bold tabular-nums text-[#2E7D32]">
-                  {rate ? `${formatRupiah(rate.pricePerKg)} / kg` : 'Tarif standar'}
+                  {rate
+                    ? `${formatRupiah(rate.pricePerKg)} / kg`
+                    : "Tarif standar"}
                 </span>
               </label>
             );
@@ -117,7 +133,7 @@ export function PickupReportForm({
         </div>
       </fieldset>
 
-      {wasteType === 'lainnya' ? (
+      {wasteType === "lainnya" ? (
         <div className="space-y-1.5 rounded-2xl border border-[#D9E2DC] bg-[#EDF6EF] p-4">
           <label
             htmlFor="customWasteNote"
@@ -156,20 +172,26 @@ export function PickupReportForm({
           className="min-h-[44px] w-full rounded-xl border border-[#D9E2DC] bg-white px-3.5 py-2.5 text-sm text-[#1A221E] tabular-nums"
         />
         <p className="text-xs text-[#5A6860]">
-          Perkiraan nilai sementara:{' '}
+          Perkiraan nilai sementara:{" "}
           <strong className="font-display text-[#2E7D32] tabular-nums">
             {formatRupiah(estimatedValue)}
-          </strong>{' '}
+          </strong>{" "}
           (nilai final dihitung dari berat aktual saat penimbangan).
         </p>
       </div>
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor="addressId" className="block font-display text-sm font-semibold text-[#1A221E]">
+          <label
+            htmlFor="addressId"
+            className="block font-display text-sm font-semibold text-[#1A221E]"
+          >
             3. Alamat Penjemputan
           </label>
-          <Link href="/profil" className="font-display text-xs font-semibold text-[#2E7D32] hover:underline">
+          <Link
+            href="/profil"
+            className="font-display text-xs font-semibold text-[#2E7D32] hover:underline"
+          >
             Kelola alamat
           </Link>
         </div>
@@ -183,7 +205,7 @@ export function PickupReportForm({
           {addresses.map((addr) => (
             <option key={addr.id} value={addr.id}>
               [{addr.label}] {addr.fullAddress}
-              {addr.isDefault ? ' (Utama)' : ''}
+              {addr.isDefault ? " (Utama)" : ""}
             </option>
           ))}
         </select>
@@ -191,7 +213,10 @@ export function PickupReportForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor="pickupDate" className="block font-display text-sm font-semibold text-[#1A221E]">
+          <label
+            htmlFor="pickupDate"
+            className="block font-display text-sm font-semibold text-[#1A221E]"
+          >
             4. Tanggal Penjemputan
           </label>
           <input
@@ -206,7 +231,10 @@ export function PickupReportForm({
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="timeSlot" className="block font-display text-sm font-semibold text-[#1A221E]">
+          <label
+            htmlFor="timeSlot"
+            className="block font-display text-sm font-semibold text-[#1A221E]"
+          >
             5. Slot Waktu
           </label>
           <select
@@ -225,7 +253,10 @@ export function PickupReportForm({
         </div>
       </div>
 
-      <SubmitButton label="Kirim Laporan Penjemputan" pendingLabel="Mengirim laporan..." />
+      <SubmitButton
+        label="Kirim Laporan Penjemputan"
+        pendingLabel="Mengirim laporan..."
+      />
     </form>
   );
 }
